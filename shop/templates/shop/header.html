@@ -1,0 +1,48 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg bg-brown">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'pages:home' %}">
+        <img src="{% static 'img/logo.svg' %}" height="30" class="me-2">
+        Пекарня у дома
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'pages:home' %}">Главная</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'shop:product_list' %}">Каталог</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'pages:about' %}">О нас</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'pages:contacts' %}">Контакты</a></li>
+          
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:logout' %}">Выйти</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link position-relative" href="{% url 'shop:cart' %}">
+                <i class="fas fa-shopping-cart"></i>
+                {% if user.is_authenticated and user.cart.cartitem_set.exists %}
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ user.cart.cartitem_set.count }}
+                  </span>
+                {% endif %}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'shop:profile' %}">
+                <i class="fas fa-user"></i> Кабинет
+              </a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:login' %}">Войти</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'accounts:signup' %}">Регистрация</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>

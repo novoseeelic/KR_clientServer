@@ -1,0 +1,41 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Вход — Пекарня у дома{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-header bg-brown text-white text-center py-3">
+        <h2>Войти в аккаунт</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          
+          <div class="mb-3">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {% if form.username.errors %}<div class="text-danger">{{ form.username.errors }}</div>{% endif %}
+          </div>
+          
+          <div class="mb-3">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+            {% if form.password.errors %}<div class="text-danger">{{ form.password.errors }}</div>{% endif %}
+          </div>
+          
+          <button type="submit" class="btn btn-brown w-100 py-2">Войти</button>
+        </form>
+        
+        <div class="text-center mt-3">
+          <p class="text-muted">
+            Нет аккаунта? <a href="{% url 'accounts:signup' %}">Зарегистрироваться</a><br>
+            <a href="#">Забыли пароль?</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

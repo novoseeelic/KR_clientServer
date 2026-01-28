@@ -1,0 +1,97 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Пекарня у дома — свежая выпечка{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Слайдер акций -->
+  <div class="promo-slider-container">
+    <div id="promoCarousel" class="carousel slide promo-slider" data-bs-ride="carousel" data-bs-interval="6000">
+      <div class="carousel-indicators">
+        {% for promo in promotions %}
+        <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+          {% if forloop.first %}class="active" aria-current="true"{% endif %}
+          aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+      </div>
+      
+      <div class="carousel-inner">
+        {% for promo in promotions %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+          <img src="{% static promo.image %}" class="d-block w-100" alt="{{ promo.title }}">
+          
+          <div class="carousel-caption d-flex flex-column align-items-start justify-content-center h-100 p-4 p-md-5">
+            {% if promo.badge %}
+            <div class="promo-badge">{{ promo.badge }}</div>
+            {% endif %}
+            <h2 class="promo-title">{{ promo.title }}</h2>
+            <p class="promo-text">{{ promo.text }}</p>
+            <a href="{{ promo.btn_url }}" class="btn btn-promo">
+              {{ promo.btn_text }}
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+  
+      <button class="carousel-control-prev" type="button" data-bs-target="#promoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Предыдущая</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#promoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Следующая</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Хиты продаж -->
+  {% if bestsellers %}
+  <h2 class="section-title">🔥 Популярное</h2>
+  <div class="row g-4">
+    {% for product in bestsellers %}
+    <div class="col-md-4">
+      <div class="card h-100">
+        {% if product.image %}
+        <div class="product-img-wrapper">
+          <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+        </div>
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ product.name }}</h5>
+          <p class="card-text fw-bold">{{ product.price }} ₽</p>
+          <a href="{% url 'shop:product_detail' product.pk %}" class="btn btn-sm btn-primary">Подробнее</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Отзывы -->
+  {% if recent_reviews %}
+  <h2 class="section-title">💬 Отзывы покупателей</h2>
+  {% for review in recent_reviews %}
+  <div class="card review-card mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <strong>{{ review.user.username }}</strong>
+        <span class="text-warning">
+          {% for i in "12345" %}
+            <i class="fas fa-star{% if forloop.counter <= review.rating %}{% else %} far{% endif %}"></i>
+          {% endfor %}
+        </span>
+      </div>
+      <p class="mt-2">{{ review.text|truncatewords:25 }}</p>
+      <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

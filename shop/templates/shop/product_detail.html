@@ -1,0 +1,147 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — Пекарня у дома{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'shop:product_list' %}" class="btn btn-light d-inline-flex align-items-center">
+    <i class="fas fa-arrow-left me-1"></i> Назад
+  </a>
+</div>
+
+<div class="row">
+
+  <div class="col-md-6 mb-4">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" class="img-fluid rounded shadow" alt="{{ product.name }}">
+    {% else %}
+      <div class="bg-light border rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+        <i class="fas fa-bread-slice fa-4x text-muted"></i>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <h1>{{ product.name }}</h1>
+    
+    <div class="mb-3">
+      <span class="me-2">Рейтинг:</span>
+      <span class="text-warning">
+        {% for i in rating_range %}
+          <i class="fas fa-star{% if i <= avg_rating %}{% else %} far{% endif %}"></i>
+        {% endfor %}
+      </span>
+      <small>({{ reviews|length }} отзыв{{ reviews|length|pluralize:",а,ов" }})</small>
+    </div>
+
+    <p class="lead">{{ product.price }} ₽</p>
+    <p>{{ product.description }}</p>
+
+    <form method="post" action="{% url 'shop:add_to_cart' product.pk %}" class="mb-4">
+      {% csrf_token %}
+      <div class="cart-form-row">
+        <label for="{{ add_to_cart_form.quantity.id_for_label }}" class="form-label mb-0">Кол-во:</label>
+        
+        <div class="quantity-control">
+          <button class="quantity-btn" type="button" 
+                  onclick="const input = this.nextElementSibling; input.value = Math.max(1, parseInt(input.value) - 1);">
+            −
+          </button>
+          {{ add_to_cart_form.quantity|safe }}
+          <button class="quantity-btn" type="button"
+                  onclick="const input = this.previousElementSibling; input.value = parseInt(input.value) + 1;">
+            +
+          </button>
+        </div>
+
+        <button type="submit" name="add_to_cart" class="btn btn-brown">
+          <i class="fas fa-shopping-cart me-1"></i> В корзину
+        </button>
+      </div>
+      
+      {% if add_to_cart_form.quantity.errors %}
+        <div class="text-danger mt-1">
+          {% for error in add_to_cart_form.quantity.errors %}
+            {{ error }}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<!-- Отзывы -->
+<div class="mt-5">
+  <h3>Отзывы ({{ reviews|length }})</h3>
+
+  {% if user.is_authenticated %}
+    <div class="card mb-4">
+      <div class="card-header bg-brown text-white">
+        Оставить отзыв
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'reviews:add_review' product.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Ваша оценка</label>
+            <div class="star-rating">
+              {% for i in "12345" %}
+                <input type="radio" 
+                       id="star{{ i }}" 
+                       name="{{ review_form.rating.name }}" 
+                       value="{{ i }}"
+                       {% if review_form.rating.value == i or i == '1' %}checked{% endif %}>
+                <label for="star{{ i }}" class="star" title="{{ i }} звезда"></label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Комментарий</label>
+            {{ review_form.text }}
+          </div>
+          <button type="submit" name="review_submit" class="btn btn-brown">Отправить</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите</a>, чтобы оставить отзыв.</p>
+  {% endif %}
+
+  {% for review in reviews %}
+{% for review in reviews %}
+<div class="review-card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center">
+      <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+      <span class="text-warning">
+        {% for star in review.get_stars %}
+          <i class="fas fa-star{% if star %}{% else %} far{% endif %}"></i>
+        {% endfor %}
+      </span>
+    </div>
+    <p class="mt-2">{{ review.text }}</p>
+    <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+  </div>
+</div>
+{% endfor %}
+  {% empty %}
+    <p class="text-muted">Отзывов пока нет.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+
+    const radios = document.querySelectorAll('.star-rating input[type="radio"]');
+    radios.forEach(radio => {
+      radio.addEventListener('change', function() {
+        const label = this.nextElementSibling;
+        if (label) label.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+          if (label) label.style.transform = '';
+        }, 200);
+      });
+    });
+  });
+</script>

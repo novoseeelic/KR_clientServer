@@ -1,0 +1,73 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Регистрация — Пекарня у дома{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-brown text-white text-center py-3">
+        <h2>Создайте аккаунт</h2>
+        <p class="mb-0">Быстро, бесплатно, без спама</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          
+          <!-- Логин -->
+          <div class="mb-3">
+            <label class="form-label">Логин</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="text-danger">{{ form.username.errors }}</div>{% endif %}
+          </div>
+          
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger">{{ form.email.errors }}</div>{% endif %}
+          </div>
+          
+          <!-- Телефон -->
+          <div class="mb-3">
+            <label class="form-label">Телефон (необязательно)</label>
+            {{ form.phone }}
+          </div>
+          
+          <!-- Пароль -->
+          <div class="mb-3">
+            <label class="form-label">Пароль</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div class="text-danger">{{ form.password1.errors }}</div>{% endif %}
+            <div class="form-text">
+              Не менее 8 символов, с цифрами и буквами.
+            </div>
+          </div>
+          
+          <!-- Подтверждение -->
+          <div class="mb-4">
+            <label class="form-label">Повторите пароль</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="text-danger">{{ form.password2.errors }}</div>{% endif %}
+          </div>
+          
+          <!-- Подписка -->
+          <div class="form-check mb-4">
+            {{ form.is_subscribed }}
+            <label class="form-check-label" for="{{ form.is_subscribed.id_for_label }}">
+              Подписаться на акции и новости
+            </label>
+          </div>
+          
+          <button type="submit" class="btn btn-brown w-100 py-2">Зарегистрироваться</button>
+        </form>
+        
+        <div class="text-center mt-3">
+          <p class="text-muted">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

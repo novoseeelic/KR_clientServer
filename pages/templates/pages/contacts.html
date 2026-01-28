@@ -1,0 +1,39 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Контакты</h1>
+
+<div class="row">
+  <div class="col-md-6">
+    <h3>Адрес и телефон</h3>
+    <p>📍 г. Тула, ул. Пекарная, д. 10</p>
+    <p>📞 +7 (900) 111-11-11</p>
+    <p>🕒 Ежедневно: 8:00–20:00</p>
+
+    <h3 class="mt-4">Соцсети</h3>
+    <div class="social-links d-flex flex-wrap gap-2">
+      <a href="https://vk.com" target="_blank" class="btn btn-outline-dark rounded-circle" aria-label="ВКонтакте">
+        <i class="fab fa-vk"></i>
+      </a>
+      <a href="https://t.me" target="_blank" class="btn btn-outline-dark rounded-circle" aria-label="Telegram">
+        <i class="fab fa-telegram-plane"></i>
+      </a>
+      <a href="https://rutube.ru" target="_blank" class="btn btn-outline-dark rounded-circle" aria-label="RuTube">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21.3,4.8c-0.5-0.7-1.2-1.1-2.1-1.2c-2.6-0.3-9.6-0.3-12.2,0C6,3.7,5.3,4.1,4.8,4.8C3.3,7,0,13.1,0,16.5
+                   c0,1.4,0.5,2.5,1.5,3.4c1,0.9,2.4,1.4,4,1.4c2.1,0,7.5,0,9.7,0c1.6,0,3-0.5,4-1.4c1-0.9,1.5-2,1.5-3.4
+                   C21.3,13.1,18,7,16.5,4.8z M9.3,15.1V8.9l5.2,3.1L9.3,15.1z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <h3>Карта проезда</h3>
+    <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3Aee829c4f031a2254ef1af37a2fb86b40b33d67fd0da4114dabbbf4c2623b7496&amp;source=constructor" 
+      width="600" 
+      height="400" 
+      frameborder="0">
+    </iframe>
+  </div>
+</div>
+{% endblock %}

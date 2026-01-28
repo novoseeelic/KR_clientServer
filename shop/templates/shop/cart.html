@@ -1,0 +1,102 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Корзина — Пекарня у дома{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <h1 class="mb-4">🛒 Ваша корзина</h1>
+
+    {% if cart_items %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Товар</th>
+              <th>Цена</th>
+              <th>Кол-во</th>
+              <th>Итого</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" width="60" class="rounded me-3">
+                  {% endif %}
+                  <span>{{ item.product.name }}</span>
+                </div>
+              </td>
+              <td>{{ item.product.price }} ₽</td>
+              <td>{{ item.quantity }}</td>
+              <td><strong>{{ item.total_price }} ₽</strong></td>
+              <td>
+                <a href="{% url 'shop:remove_from_cart' item.id %}" class="btn btn-sm btn-outline-danger">
+                  <i class="fas fa-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <a href="{% url 'pages:home' %}" class="btn btn-light mt-3">
+        ← Продолжить покупки
+      </a>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="fas fa-shopping-basket fa-3x text-muted mb-3"></i>
+        <h3>Корзина пуста</h3>
+        <p>Добавьте что-нибудь вкусненькое!</p>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-brown">Выбрать выпечку</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-brown text-white">
+        <h5 class="mb-0">Итого</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span>Товаров:</span>
+          <strong>{{ cart_items|length }} шт.</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span>Сумма:</span>
+          <strong class="text-brown">{{ total }} ₽</strong>
+        </div>
+        <hr>
+        <a href="{% url 'shop:checkout' %}" class="btn btn-brown w-100 py-2 mb-2">
+          <i class="fas fa-truck me-2"></i> Оформить заказ
+        </a>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary w-100 py-2">
+          ← Продолжить покупки
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-4 p-3 bg-light rounded">
+      <h6 class="mb-3">Почему у нас?</h6>
+      <div class="d-flex mb-2">
+        <i class="fas fa-shield-alt text-brown me-2 mt-1"></i>
+        <small>Оплата при получении</small>
+      </div>
+      <div class="d-flex mb-2">
+        <i class="fas fa-clock text-brown me-2 mt-1"></i>
+        <small>Доставка за 2 часа</small>
+      </div>
+      <div class="d-flex">
+        <i class="fas fa-leaf text-brown me-2 mt-1"></i>
+        <small>Только свежие ингредиенты</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

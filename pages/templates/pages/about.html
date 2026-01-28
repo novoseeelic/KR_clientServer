@@ -1,0 +1,156 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}О нас — Пекарня у дома{% endblock %}
+
+{% block content %}
+<!-- Заголовок -->
+<section class="py-5 text-center bg-light">
+  <div class="container">
+    <h1 class="display-4 fw-bold text-brown">Наша история</h1>
+    <p class="lead text-muted">Как любовь к выпечке стала делом всей жизни</p>
+  </div>
+</section>
+
+<!-- История -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-4 mb-md-0">
+        <img src="{% static 'img/187.jpg' %}" 
+             class="img-fluid rounded shadow" 
+             alt="Пекарня в старом доме" 
+             loading="lazy">
+      </div>
+      <div class="col-md-6">
+        <h2 class="h1 fw-bold text-brown">С 2020 года — свежая выпечка в каждом доме</h2>
+        <p class="lead">Всё началось с обычной духовки в квартире на Пекарской улице. Лера пекла булочки для соседей — те в восторге делились с друзьями.</p>
+        <p>Сегодня у нас — <strong>своя мини-пекарня</strong>, 3 пекаря, 50+ рецептов и 500+ довольных клиентов в месяц.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <span class="badge bg-brown text-white">Без консервантов</span>
+          <span class="badge bg-brown text-white">Натуральные ингредиенты</span>
+          <span class="badge bg-brown text-white">Ручная работа</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ценности -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold text-brown">Наши принципы</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="text-center p-4">
+          <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+               style="width: 80px; height: 80px; border: 2px solid #8B4513;">
+            <i class="fas fa-wheat-awn fa-2x text-brown"></i>
+          </div>
+          <h3 class="mt-3">Натуральные продукты</h3>
+          <p>Мука высшего сорта, домашние яйца, сливочное масло, мёд из Подмосковья.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center p-4">
+          <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+               style="width: 80px; height: 80px; border: 2px solid #8B4513;">
+            <i class="fas fa-heart fa-2x text-brown"></i>
+          </div>
+          <h3 class="mt-3">С любовью</h3>
+          <p>Каждое изделие — с заботой. Мы знаем, что еду готовят не руками, а сердцем.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-center p-4">
+          <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+               style="width: 80px; height: 80px; border: 2px solid #8B4513;">
+            <i class="fas fa-clock fa-2x text-brown"></i>
+          </div>
+          <h3 class="mt-3">Свежесть — каждый день</h3>
+          <p>Выпечка готовится утром — продаётся до вечера. Никакой заморозки!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Команда -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold text-brown">Наша команда</h2>
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        <img src="{% static 'img/avatar.jpg' %}" 
+             class="rounded-circle img-fluid mb-3" 
+             alt="Лера, основатель" 
+             style="width: 150px; height: 150px; object-fit: cover;">
+        <h4>Лера Н.</h4>
+        <p class="text-muted">Основатель, кондитер</p>
+        <p>«Я верю: вкусное — должно быть честным»</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <img src="{% static 'img/avatar.jpg' %}" 
+             class="rounded-circle img-fluid mb-3" 
+             alt="Иван, пекарь" 
+             style="width: 150px; height: 150px; object-fit: cover;">
+        <h4>Иван К.</h4>
+        <p class="text-muted">Старший пекарь</p>
+        <p>20 лет в профессии, держит руку на тесте.</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <img src="{% static 'img/avatar.jpg' %}" 
+             class="rounded-circle img-fluid mb-3" 
+             alt="Мария, технолог" 
+             style="width: 150px; height: 150px; object-fit: cover;">
+        <h4>Мария В.</h4>
+        <p class="text-muted">Технолог</p>
+        <p>Следит за качеством — от муки до упаковки.</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <img src="{% static 'img/avatar.jpg' %}" 
+             class="rounded-circle img-fluid mb-3" 
+             alt="Дмитрий, логист" 
+             style="width: 150px; height: 150px; object-fit: cover;">
+        <h4>Дмитрий П.</h4>
+        <p class="text-muted">Логистика и доставка</p>
+        <p>Гарантирует: ваша коробка — тёплая и целая.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Фото пекарни -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-4 fw-bold text-brown">Наша пекарня</h2>
+    <p class="text-center text-muted mb-5">Мини-производство в центре Тулы — чисто, уютно, по-домашнему</p>
+    
+    <div class="row g-3">
+      <div class="col-md-6">
+        <img src="{% static 'img/bakery1.jpg' %}" class="img-fluid rounded" alt="Печи">
+      </div>
+      <div class="col-md-6">
+        <img src="{% static 'img/bakery2.jpg' %}" class="img-fluid rounded" alt="Тесто">
+      </div>
+      <div class="col-md-4">
+        <img src="{% static 'img/bakery3.jpg' %}" class="img-fluid rounded" alt="Упаковка">
+      </div>
+      <div class="col-md-4">
+        <img src="{% static 'img/bakery4.jpg' %}" class="img-fluid rounded" alt="Команда">
+      </div>
+      <div class="col-md-4">
+        <img src="{% static 'img/bakery5.jpg' %}" class="img-fluid rounded" alt="Готовая продукция">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 text-center text-white" style="background: linear-gradient(135deg, rgba(248, 243, 230, 0.95) 0%, rgba(232, 217, 181, 0.98) 100%);">
+  <div class="container">
+    <h2 class="display-5 fw-bold">Хотите попробовать?</h2>
+    <p class="lead mb-4">Первый заказ — со скидкой 15% по промокоду: <strong>DOM15</strong></p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-light btn-lg px-5">Выбрать выпечку</a>
+  </div>
+</section>
+{% endblock %}

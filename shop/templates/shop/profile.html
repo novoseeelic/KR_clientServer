@@ -1,0 +1,597 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Личный кабинет — Пекарня у дома{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- профиль и навигация -->
+  <div class="col-md-4">
+    <div class="card mb-4 shadow-sm">
+      <div class="card-body text-center">
+        <div class="mb-3">
+          <div class="bg-brown text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+               style="width: 80px; height: 80px; font-size: 2rem;">
+            {{ user.username|first|upper }}
+          </div>
+        </div>
+        <h5 class="fw-bold">{{ user.get_full_name|default:user.username }}</h5>
+        <p class="text-muted mb-3">{{ user.email }}</p>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-brown btn-sm w-100">
+          <i class="fas fa-edit me-1"></i> Редактировать профиль
+        </a>
+      </div>
+    </div>
+
+    <div class="list-group shadow-sm mb-4">
+      <a href="{% url 'shop:profile' %}" class="list-group-item list-group-item-action d-flex align-items-center active">
+        <i class="fas fa-shopping-bag me-2 text-brown"></i> Мои заказы
+      </a>
+      <a href="{% url 'shop:addresses' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+        <i class="fas fa-map-marker-alt me-2 text-brown"></i> Адреса доставки
+      </a>
+    </div>
+  </div>
+
+  <!-- заказы -->
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold text-brown">Мои заказы</h2>
+      <a href="{% url 'shop:product_list' %}" class="btn btn-outline-brown btn-sm">
+        <i class="fas fa-plus me-1"></i> Новый заказ
+      </a>
+    </div>
+
+    {% if orders %}
+    {% for order in orders %}
+      <div class="order-card mb-3" id="order-{{ order.id }}">
+        <div class="order-header d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="order-title mb-1">Заказ #{{ order.id }}</h5>
+            <p class="order-date text-muted small mb-0">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+          </div>
+          <span class="badge rounded-pill px-3 py-2 order-status {{ order.get_status_badge_class }}" 
+                id="order-status-{{ order.id }}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+      
+        <div class="order-content mt-2">
+          <div class="order-items">
+            <p class="fw-medium mb-2"><i class="fas fa-list-ul me-1 text-muted"></i> Состав:</p>
+            <ul class="order-items-list mb-0">
+              {% for item in order.orderitem_set.all %}
+                <li>{{ item.quantity }} × {{ item.product.name }} ({{ item.price }} ₽)</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="order-summary">
+            <p class="order-total h5 mb-1 fw-bold text-brown">{{ order.total }} ₽</p>
+            <small class="text-muted">{{ order.get_delivery_type_display }}</small>
+          </div>
+        </div>
+      
+        <div class="order-actions mt-3">
+          <a href="{% url 'shop:order_detail' order.id %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-file-alt me-1"></i> Детали
+          </a>
+          
+          {% if order.status == 'new' %}
+            <button type="button" 
+                    class="btn btn-brown btn-sm pay-btn" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#paymentModal"
+                    data-order-id="{{ order.id }}"
+                    data-order-total="{{ order.total }}"
+                    data-order-number="{{ order.id }}"
+                    data-pay-url="{% url 'shop:order_pay' order.id %}">
+              <i class="fas fa-credit-card me-1"></i> Оплатить
+            </button>
+          {% endif %}
+                </div> 
+              </div> 
+            {% endfor %}
+
+      {% if is_paginated %}
+        <nav aria-label="Страницы заказов" class="mt-4">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page=1" aria-label="Первая">
+                  <span aria-hidden="true">&laquo;</span>
+                </a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a>
+              </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+              <span class="page-link">Стр. {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?page={{ paginator.num_pages }}" aria-label="Последняя">
+                  <span aria-hidden="true">&raquo;</span>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="text-center py-5">
+        <div class="mb-3">
+          <i class="fas fa-box-open fa-3x text-muted"></i>
+        </div>
+        <h4 class="mb-3">У вас пока нет заказов</h4>
+        <p class="text-muted mb-4">Сделайте первый заказ — и мы испечём для вас что-то вкусное!</p>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-brown px-4 py-2">
+          <i class="fas fa-cookie-bite me-1"></i> Выбирать выпечку
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Модальное окно оплаты -->
+<div class="modal fade payment-modal" id="paymentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-credit-card me-2"></i>Оплата заказа
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      
+      <div class="modal-body p-4">
+        <div id="paymentForm">
+          <div class="payment-form">
+            <div class="mb-4 text-center">
+              <h4 id="orderAmount" class="text-brown fw-bold">0 ₽</h4>
+              <small class="text-muted">Оплата заказа <strong id="orderNumber">#0</strong></small>
+            </div>
+            
+            <div class="form-group">
+              <label for="cardNumber">Номер карты</label>
+              <input type="text" 
+                     id="cardNumber" 
+                     class="form-control" 
+                     placeholder="1234 5678 9012 3456"
+                     maxlength="19"
+                     required>
+              <small class="text-muted">Введите 16 цифр без пробелов</small>
+              <div class="card-icons mt-2">
+                <div class="card-icon" data-type="visa">VISA</div>
+                <div class="card-icon" data-type="mastercard">MC</div>
+                <div class="card-icon" data-type="mir">МИР</div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-8">
+                <div class="form-group">
+                  <label for="cardExpiry">Срок действия</label>
+                  <input type="text" 
+                         id="cardExpiry" 
+                         class="form-control" 
+                         placeholder="ММ/ГГ"
+                         maxlength="5"
+                         required>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="form-group">
+                  <label for="cardCVC">
+                    CVC
+                    <span class="cvc-info">
+                      <i class="fas fa-question-circle"></i>
+                      <span class="tooltip-text">3 цифры на обратной стороне карты</span>
+                    </span>
+                  </label>
+                  <input type="password" 
+                         id="cardCVC" 
+                         class="form-control" 
+                         placeholder="123"
+                         maxlength="3"
+                         required>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="cardHolder">Имя держателя карты</label>
+              <input type="text" 
+                     id="cardHolder" 
+                     class="form-control" 
+                     placeholder="IVAN IVANOV"
+                     required>
+            </div>
+            
+            <div class="form-group">
+              <label for="cardEmail">Email для чека (опционально)</label>
+              <input type="email" 
+                     id="cardEmail" 
+                     class="form-control" 
+                     placeholder="email@example.com">
+            </div>
+            
+            <div class="form-check mb-4">
+              <input type="checkbox" class="form-check-input" id="saveCard">
+              <label class="form-check-label" for="saveCard">
+                Сохранить карту для будущих платежей
+              </label>
+            </div>
+            
+            <button type="button" id="processPayment" class="btn btn-pay">
+              <i class="fas fa-lock me-2"></i>Оплатить <span id="payAmount">0 ₽</span>
+            </button>
+            
+            <div class="secure-payment">
+              <i class="fas fa-shield-alt"></i>
+              <span>Безопасная оплата</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="paymentProcessing" style="display: none;">
+          <div class="payment-processing">
+            <div class="spinner-border text-brown spinner" role="status">
+              <span class="visually-hidden">Загрузка...</span>
+            </div>
+            <h4 class="mb-3">Обрабатываем платеж</h4>
+            <p class="text-muted">Пожалуйста, подождите...</p>
+          </div>
+        </div>
+        
+        <div id="paymentSuccess" style="display: none;">
+          <div class="payment-success">
+            <div class="success-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h4 class="mb-3 text-success">Оплата успешно завершена!</h4>
+            <p class="mb-3">Заказ <strong id="successOrderId">#0</strong> оплачен.</p>
+            <p class="text-muted mb-4">Статус заказа обновлен.</p>
+            <button type="button" class="btn btn-brown" data-bs-dismiss="modal">
+              <i class="fas fa-check me-1"></i>Закрыть
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let currentOrderId = null;
+  let currentOrderAmount = null;
+  let currentPayUrl = null;
+  
+  // Обработка клика на кнопку "Оплатить"
+  document.querySelectorAll('.pay-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      currentOrderId = this.dataset.orderId;
+      currentOrderAmount = this.dataset.orderTotal;
+      currentPayUrl = this.dataset.payUrl;
+      const orderNumber = this.dataset.orderNumber;
+      
+      document.getElementById('orderAmount').textContent = currentOrderAmount + ' ₽';
+      document.getElementById('payAmount').textContent = currentOrderAmount + ' ₽';
+      document.getElementById('orderNumber').textContent = '#' + orderNumber;
+      
+      resetPaymentForm();
+    });
+  });
+  
+  // Форматирование номера карты
+  const cardNumberInput = document.getElementById('cardNumber');
+  cardNumberInput.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    value = value.substring(0, 16);
+    value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+    e.target.value = value;
+    
+    // Определяем тип карты
+    detectCardType(value.replace(/\s/g, ''));
+  });
+  
+  // Форматирование срока действия
+  const cardExpiryInput = document.getElementById('cardExpiry');
+  cardExpiryInput.addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+      value = value.substring(0, 2) + '/' + value.substring(2, 4);
+    }
+    e.target.value = value.substring(0, 5);
+  });
+  
+  // Ограничение CVC до 3 цифр
+  const cardCVCInput = document.getElementById('cardCVC');
+  cardCVCInput.addEventListener('input', function(e) {
+    e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+  });
+  
+  // Определение типа карты
+  function detectCardType(cardNumber) {
+    const cardIcons = document.querySelectorAll('.card-icon');
+    cardIcons.forEach(icon => icon.classList.remove('active'));
+    
+    if (!cardNumber || cardNumber.length < 2) return;
+    
+    if (cardNumber.startsWith('4')) {
+      document.querySelector('.card-icon[data-type="visa"]').classList.add('active');
+    }
+    else if (/^5[1-5]/.test(cardNumber)) {
+      document.querySelector('.card-icon[data-type="mastercard"]').classList.add('active');
+    }
+    else if (/^220[0-4]/.test(cardNumber)) {
+      document.querySelector('.card-icon[data-type="mir"]').classList.add('active');
+    }
+  }
+  
+  // Валидация формы
+  function validateForm() {
+    let isValid = true;
+    
+    // Валидация номера карты (16 цифр)
+    const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+    if (cardNumber.length !== 16 || !/^\d+$/.test(cardNumber)) {
+      markInvalid('cardNumber', 'Введите 16 цифр номера карты');
+      isValid = false;
+    } else {
+      markValid('cardNumber');
+    }
+    
+    // Валидация срока действия (ММ/ГГ)
+    const expiry = document.getElementById('cardExpiry').value;
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+      markInvalid('cardExpiry', 'Введите срок в формате ММ/ГГ');
+      isValid = false;
+    } else {
+      const [month, year] = expiry.split('/').map(Number);
+      const currentYear = new Date().getFullYear() % 100;
+      const currentMonth = new Date().getMonth() + 1;
+      
+      if (month < 1 || month > 12) {
+        markInvalid('cardExpiry', 'Месяц должен быть от 01 до 12');
+        isValid = false;
+      } else if (year < currentYear || (year === currentYear && month < currentMonth)) {
+        markInvalid('cardExpiry', 'Срок действия карты истек');
+        isValid = false;
+      } else {
+        markValid('cardExpiry');
+      }
+    }
+    
+    // Валидация CVC (3 цифры)
+    const cvc = document.getElementById('cardCVC').value;
+    if (cvc.length !== 3 || !/^\d+$/.test(cvc)) {
+      markInvalid('cardCVC', 'Введите 3 цифры CVC кода');
+      isValid = false;
+    } else {
+      markValid('cardCVC');
+    }
+    
+    // Валидация имени
+    const holder = document.getElementById('cardHolder').value;
+    if (!holder.trim() || holder.length < 2) {
+      markInvalid('cardHolder', 'Введите имя держателя карты');
+      isValid = false;
+    } else {
+      markValid('cardHolder');
+    }
+    
+    // Валидация email (опционально)
+    const email = document.getElementById('cardEmail').value;
+    if (email && !isValidEmail(email)) {
+      markInvalid('cardEmail', 'Введите корректный email');
+      isValid = false;
+    } else {
+      markValid('cardEmail');
+    }
+    
+    return isValid;
+  }
+  
+  // Пометить поле как невалидное
+  function markInvalid(fieldId, message) {
+    const field = document.getElementById(fieldId);
+    const feedback = document.getElementById(fieldId + 'Feedback') || createFeedbackElement(fieldId);
+    
+    field.classList.add('is-invalid');
+    feedback.textContent = message;
+    feedback.style.display = 'block';
+  }
+  
+  // Пометить поле как валидное
+  function markValid(fieldId) {
+    const field = document.getElementById(fieldId);
+    const feedback = document.getElementById(fieldId + 'Feedback');
+    
+    field.classList.remove('is-invalid');
+    if (feedback) {
+      feedback.style.display = 'none';
+    }
+  }
+  
+  // Создать элемент для сообщений об ошибках
+  function createFeedbackElement(fieldId) {
+    const field = document.getElementById(fieldId);
+    const feedback = document.createElement('div');
+    feedback.id = fieldId + 'Feedback';
+    feedback.className = 'invalid-feedback';
+    field.parentNode.appendChild(feedback);
+    return feedback;
+  }
+  
+  // Проверка email
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+  
+  // Сброс формы
+  function resetPaymentForm() {
+    document.getElementById('paymentForm').style.display = 'block';
+    document.getElementById('paymentProcessing').style.display = 'none';
+    document.getElementById('paymentSuccess').style.display = 'none';
+    
+    document.getElementById('cardNumber').value = '';
+    document.getElementById('cardExpiry').value = '';
+    document.getElementById('cardCVC').value = '';
+    document.getElementById('cardHolder').value = '';
+    document.getElementById('cardEmail').value = '';
+    document.getElementById('saveCard').checked = false;
+    
+    document.querySelectorAll('.card-icon').forEach(icon => {
+      icon.classList.remove('active');
+    });
+    
+    ['cardNumber', 'cardExpiry', 'cardCVC', 'cardHolder', 'cardEmail'].forEach(fieldId => {
+      markValid(fieldId);
+    });
+  }
+  
+  // Обновление статуса заказа на странице
+  function updateOrderStatus(orderId, newStatus = 'confirmed', newStatusText = 'Оплачен') {
+    const statusBadge = document.getElementById('order-status-' + orderId);
+    const orderCard = document.getElementById('order-' + orderId);
+    const payButton = orderCard.querySelector('.pay-btn');
+    
+    if (statusBadge) {
+      statusBadge.textContent = newStatusText;
+      
+      statusBadge.className = 'badge rounded-pill px-3 py-2 order-status ' + newStatus;
+      
+      if (newStatus === 'confirmed') {
+        statusBadge.classList.add('paid');
+      }
+    }
+    
+    if (payButton) {
+      payButton.remove();
+    }
+    
+    orderCard.style.transition = 'all 0.3s';
+    orderCard.style.boxShadow = '0 0 0 2px #28a745';
+    
+    setTimeout(() => {
+      orderCard.style.boxShadow = '';
+    }, 1000);
+  }
+  
+  // Функция для получения CSRF токена
+  function getCSRFToken() {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, 10) === ('csrftoken=')) {
+          cookieValue = decodeURIComponent(cookie.substring(10));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  
+  document.getElementById('processPayment').addEventListener('click', function() {
+    if (!validateForm()) {
+      return;
+    }
+    
+    document.getElementById('paymentForm').style.display = 'none';
+    document.getElementById('paymentProcessing').style.display = 'block';
+    
+    const csrftoken = getCSRFToken();
+    
+    setTimeout(() => {
+      fetch(currentPayUrl, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrftoken,
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new URLSearchParams({
+          'csrfmiddlewaretoken': csrftoken,
+          'card_data': 'encrypted_data' 
+        })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Ошибка сети');
+        }
+        return response.json().catch(() => {
+          return { success: true };
+        });
+      })
+      .then(data => {
+        if (data.success || data.success === undefined) {
+          // Успешная оплата
+          document.getElementById('paymentProcessing').style.display = 'none';
+          document.getElementById('paymentSuccess').style.display = 'block';
+          document.getElementById('successOrderId').textContent = '#' + currentOrderId;
+          
+          // Обновляем статус заказа на странице
+          updateOrderStatus(currentOrderId, 'confirmed', 'Оплачен');
+          
+          // Через 3 секунды автоматически закрываем модальное окно
+          setTimeout(() => {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+            if (modal) {
+              modal.hide();
+            }
+          }, 3000);
+        } else {
+          // Ошибка оплаты
+          throw new Error(data.message || 'Ошибка оплаты');
+        }
+      })
+      .catch(error => {
+        console.error('Ошибка при оплате:', error);
+        
+        // Показываем сообщение об ошибке
+        document.getElementById('paymentProcessing').style.display = 'none';
+        document.getElementById('paymentForm').style.display = 'block';
+        
+        // Показываем сообщение об ошибке
+        const errorAlert = document.createElement('div');
+        errorAlert.className = 'alert alert-danger alert-dismissible fade show mt-3';
+        errorAlert.innerHTML = `
+          <strong>Ошибка оплаты:</strong> ${error.message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.querySelector('.payment-form').appendChild(errorAlert);
+      });
+    }, 2000);
+  });
+  
+  // Сброс формы при закрытии модального окна
+  document.getElementById('paymentModal').addEventListener('hidden.bs.modal', function () {
+    resetPaymentForm();
+  });
+  
+  // Автозаполнение тестовых данных (для демонстрации)
+  document.addEventListener('keydown', function(e) {
+    if (e.altKey && e.key === 't') {
+      e.preventDefault();
+      document.getElementById('cardNumber').value = '4242 4242 4242 4242';
+      document.getElementById('cardExpiry').value = '12/28';
+      document.getElementById('cardCVC').value = '123';
+      document.getElementById('cardHolder').value = 'IVAN IVANOV';
+      document.getElementById('cardEmail').value = 'test@example.com';
+      detectCardType('4242424242424242');
+    }
+  });
+});
+</script>
+{% endblock %}
